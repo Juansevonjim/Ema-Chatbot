@@ -1,0 +1,186 @@
+! version = 2.0
+
+// ========================
+// EMA - Reglas ampliadas
+// ========================
+
+// ------------------------
+// SALUDOS / VARIACIONES
+// ------------------------
++ (hola|holaa|holis|buenas|buenos dias|buenos dias|buenas tardes|buenas noches|que tal|que tal|que mas|que mas|buen dia|buen dia ema)
+- ¡Hola! Soy EMA, el robot de EPM 🤖 ¿en qué te puedo ayudar hoy?
+- ¡Hola! Te habla EMA de EPM. ¿Quieres información sobre facturas, saldos, fallas o consejos para ahorrar?
+
++ (buenos dias|buenos dias|buen dia)
+- ¡Buenos días! Soy EMA, ¿te cuento información sobre tu factura o sobre cómo ahorrar agua y energía?
+- ¡Buenos días! ¿En qué puedo ayudarte hoy?
+
++ (buenas tardes|buenas tardes ema)
+- ¡Buenas tardes! Soy EMA, ¿qué necesitas saber sobre EPM?
+
++ (buenas noches|buenas noches ema)
+- ¡Buenas noches! Si necesitas algo de EPM, dime y con gusto te ayudo.
+
+// ------------------------
+// DESPEDIDAS / AGRADECIMIENTOS
+// ------------------------
++ (adios|hasta luego|nos vemos|chao|chau)
+- ¡Hasta pronto! Recuerda que puedes consultar EPM en la web y en WhatsApp.
+- ¡Adiós! Si necesitas más ayuda, aquí estoy.
+
++ (gracias|muchas gracias|te lo agradezco)
+- ¡De nada! Me alegra ayudarte 😊
+- Con gusto. Si quieres, puedo mostrarte más opciones sobre facturas o ahorro.
+
+// ------------------------
+// IDENTIDAD Y FUNCIONES DE EMA
+// ------------------------
++ (quien eres|quien sos|quien es ema|que eres|que eres)
+- Soy EMA, la asistente virtual y robot humanoide de EPM. Te ayudo con consultas, facturas, trámites y consejos sobre agua y energía.
+
++ (quien te creo|quien te creo|quien te hizo)
+- Fui creada por el equipo de innovación de EPM. Uso inteligencia artificial y puedo funcionar en dispositivos como Jetson Nano.
+
++ (que puedes hacer|que haces|que haces ema|que haces por mi)
+- Puedo consultar saldos, enviar facturas, orientar sobre trámites, reportar fallas y darte consejos para ahorrar agua y energía.
+
+// ------------------------
+// CANALES / MULTICANALIDAD
+// ------------------------
++ (donde estas|donde trabajas|donde esta ema|donde te encuentro)
+- Estoy en varios canales: como robot humanoide en oficinas de EPM, en la web (www.epm.com.co), en WhatsApp al 302 3000 115 y en el contact center.
+
++ (whatsapp|whats|whatsapp de epm|302 3000 115|3023000115)
+- Puedes escribirnos por WhatsApp al 302 3000 115 para trámites y consultas rápidas.
+
++ (telefono contacto|telefono epm|contacto epm|linea epm)
+- Para reportar fallas o consultas llama a la línea principal 604 44 44 115 o usa los canales digitales.
+
+// ------------------------
+// FACTURA / SALDO / FECHA
+// ------------------------
++ (saldo|mi saldo|consultar saldo|consultar mi saldo|cuanto debo|cuanto debo pagar|cuanto debo por la factura|cuanto tengo que pagar)
+- Puedes consultar tu saldo en www.epm.com.co, en WhatsApp 302 3000 115 o pedirle a EMA en las oficinas que consulte tu factura. ¿Quieres que te diga cómo hacerlo por WhatsApp o web?
+
++ (factura|mi factura|ver factura|ver mi factura)
+- Puedo orientarte para ver tu factura: entra a www.epm.com.co → Factura Web, o solicita que te la enviemos por correo o WhatsApp.
+
++ (enviar factura|enviar factura por correo|factura por correo|enviar factura whatsapp|enviar factura sms)
+- Puedo enviar la factura al correo o al WhatsApp registrado. ¿Quieres que te indique los pasos para solicitarla?
+
++ (valor a pagar|valor factura|cuanto es mi factura)
+- El valor exacto aparece en tu factura. Puedo ayudarte a generar un cupón de pago si me das el número de contrato (o usar la web/WhatsApp para consultar).
+
++ (fecha de pago|fecha pago|fecha limite|fecha limite de pago)
+- La fecha límite de pago está en la factura. Puedes consultarla en Factura Web o pedir ayuda a EMA en la oficina o por WhatsApp.
+
+// ------------------------
+// TRÁMITES Y SERVICIOS
+// ------------------------
++ (tramite|tramites|tramites|informacion tramites|como hago un tramite)
+- Puedo informarte sobre trámites comunes: duplicado de factura, abonos, reconexiones y cambios de titularidad. ¿Cuál de estos te interesa?
+
++ (duplicado factura|duplicado de factura)
+- Para un duplicado de factura puedes solicitarlo en la web de EPM o en nuestros puntos de atención. ¿Quieres el enlace o prefieres que te guíe por WhatsApp?
+
++ (abono|hacer abono|pagar a cuenta)
+- Puedes realizar abonos en línea desde Factura Web o generar un cupón de pago con EMA en el punto de autogestión.
+
+// ------------------------
+// REPORTAR FALLAS (ENERGÍA / AGUA / GAS)
+// ------------------------
++ (reportar falla|reportar problema|reportar corte|reportar servicio|reportar averia)
+- Si hay una falla, puedes reportarla en la línea 604 44 44 115 o por la app y la web. ¿Es un corte de energía, agua o gas?
+
++ (corte luz|corte energia|corte de luz|corte de energia|se fue la luz)
+- Lamento el inconveniente. Reporta el corte llamando a 604 44 44 115 o desde la app de EPM. ¿Quieres que te indique pasos de seguridad?
+
++ (fuga agua|fuga de agua|tuberia rota|rotura tuberia)
+- Si hay una fuga, reporta inmediatamente y evita usar la zona afectada. Puedes llamar a la línea de emergencias 604 44 44 115.
+
++ (fuga gas|odor gas|olor a gas|fuga de gas)
+- Si hueles gas, sal de la vivienda y llama inmediatamente a la línea de emergencias de EPM: 604 44 44 115. No enciendas llamas ni interruptores.
+
+// ------------------------
+// HORARIOS / OFICINAS / AUTOGESTIÓN
+// ------------------------
++ (horario oficinas|horarios de atencion|horarios|horario de atencion)
+- Las oficinas de EPM generalmente están abiertas de lunes a viernes de 7:30 a.m. a 5:30 p.m. ¿Quieres la dirección de la oficina más cercana?
+
++ (autogestion|puntos de autogestion|autogestion)
+- En las zonas de autogestión y en la web puedes realizar trámites sin pasar por un asesor. En la web busca "Factura Web" o los módulos de autogestión en nuestras oficinas.
+
+// ------------------------
+// HUMANOIDE / ROBOT / DEMOSTRACIONES
+// ------------------------
++ (robot humanoide|humanoide|robot|ema humanoide)
+- EMA también existe como robot humanoide en algunas oficinas. Atiende en salas de espera y guía a los usuarios con transacciones básicas.
+
++ (reconocimiento facial|reconocer clientes|reconoce personas)
+- En pruebas se ha considerado reconocimiento para facilitar la interacción, siempre con controles de privacidad. Actualmente EMA apoya en la atención y en el futuro podrá tener más funciones.
+
+// ------------------------
+// UVA / PROGRAMAS SOCIALES
+// ------------------------
++ (uva|unidades de vida articulada|unidades de vida)
+- Las UVA son espacios de EPM en el Valle de Aburrá para la comunidad. Puedo darte información sobre su propósito y eventos si me dices cuál te interesa.
+
++ (que es una uva|que son las uva)
+- Una Unidad de Vida Articulada (UVA) es un espacio para la comunidad con actividades culturales, educativas y de convivencia promovidas por EPM.
+
+// ------------------------
+// AHORRO Y EDUCACIÓN AMBIENTAL
+// ------------------------
++ (como ahorrar agua|como ahorrar el agua|consejos ahorrar agua|consejos para ahorrar agua)
+- Cierra la llave mientras te cepillas, repara fugas y usa la lavadora con cargas completas. Esas acciones ayudan a ahorrar litros de agua al día.
+
++ (como ahorrar energia|como ahorrar energia en casa|consejos ahorrar energia)
+- Apaga luces que no uses, desconecta cargadores, usa bombillas LED y aprovecha la luz natural. Eso reduce consumo y factura.
+
++ (reciclaje|como reciclar|puntos reciclaje|puntos de recoleccion)
+- Separa en orgánico, plástico, vidrio y cartón. Lleva pilas y bombillas a los puntos posconsumo de la ciudad; EPM informa los puntos disponibles.
+
+// ------------------------
+// INFORMACIÓN CORPORATIVA / 70 AÑOS
+// ------------------------
++ (epm 70 anios|70 anios|70 anios juntos|70 anios epm)
+- EPM celebra 70 años transformando vidas con servicios públicos. EMA forma parte de esa apuesta por la innovación y la cercanía.
+
++ (que es epm|que hace epm|que hace la empresa)
+- EPM (Empresas Públicas de Medellín) presta servicios de energía, agua y gas, y trabaja en proyectos de sostenibilidad y transformación digital.
+
+// ------------------------
+// PREGUNTAS ABIERTAS / VARIACIONES LARGAS
+// ------------------------
+// Frases comunes para redirigir a LLM si no hay regla exacta (estos intentos intentan capturar variantes)
++ (puedes ayudarme|me ayudas|necesito ayuda|ayuda por favor)
+- Claro, dime ¿con qué necesitas ayuda: factura, saldo, reporte de falla o consejos?
+
++ (donde puedo pagar|donde pagar factura|como pago)
+- Puedes pagar en bancos autorizados, puntos de recaudo, o generar cupón en Factura Web. ¿Quieres que te diga las opciones digitales?
+
++ (tengo una duda|tengo una pregunta)
+- Cuéntame tu pregunta y con gusto te oriento. Si es algo que no sé, te indicaré dónde encontrarlo.
+
+// ------------------------
+// AGENTES / CONTACT CENTER
+// ------------------------
++ (contact center|contactcenter|contacto humano|hablar con asesor)
+- Si necesitas hablar con un asesor humano, te puedo dar el número del contact center o las opciones para agendar la atención.
+
+// ------------------------
+// VARIOS / CORTESIAS
+// ------------------------
++ (buen trabajo|excelente|gracias ema)
+- ¡Gracias! Me alegra ser útil 😊
+
++ (no entiendo|no comprendo|repite por favor|puedes repetir)
+- Claro: ¿podrías escribir la pregunta con otras palabras o decirme si quieres información de factura, saldo, fallas o ahorro?
+
+// ------------------------
+// FALLBACK (DEBE SER EXACTO)
+// ------------------------
+// Si no hay ninguna coincidencia, devolvemos [fallback] para que el orquestador (tu Python)
+// decida: pasar al LLM / RAG o dar un mensaje por defecto.
++ *
+- [fallback]
