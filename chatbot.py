@@ -1,5 +1,6 @@
 import random
 import os
+import threading
 from llama_cpp import Llama
 from sentence_transformers import SentenceTransformer
 from sklearn.neighbors import NearestNeighbors
@@ -7,51 +8,54 @@ import numpy as np
 from rivescript import RiveScript
 import re
 from voz import VoiceGenerator
+import torch
 
-SIMILARITY_THRESHOLD = 0.6  # Ajusta este valor según sea necesario
+# Intentar importar XttsConfig; si falla, lo dejamos en None
+try:
+    from TTS.tts.configs.xtts_config import XttsConfig
+except Exception as e:
+    print("WARNING: No se pudo importar XttsConfig (TTS). La inicialización del TTS puede fallar:", e)
+    XttsConfig = None
 
+# Importar módulo de micrófono/Whisper
+from whisper import start_microphone
+WHISPER_AVAILABLE = True
+
+SIMILARITY_THRESHOLD = 0.6  # Ajusta según necesidad
+
+# ---------------------------
+# Función para extraer triggers RiveScript
+# ---------------------------
 def _extract_rivescript_triggers(rive_file_path):
-    """
-    Extrae los activadores canónicos de RiveScript de un archivo .rive.
-    Para patrones como "+ (hola|holis)", devuelve "hola".
-    """
     triggers = []
     try:
         with open(rive_file_path, 'r', encoding='utf-8') as f:
             for line in f:
                 line = line.strip()
                 if line.startswith('+'):
-                    # Extract content within parentheses
                     match = re.search(r'^\+\s*\((.*?)\)', line)
                     if match:
                         patterns = match.group(1).split('|')
-                        if patterns:
-                            # Agregar todos los patrones como triggers
-                            for pattern in patterns:
-                                canonical_trigger = pattern.strip()
-                                if canonical_trigger:
-                                    triggers.append(canonical_trigger)
-                    else: # Handle triggers without parentheses, e.g., "+ hello" or "+ *"
-                        # Remove "+ " and any leading/trailing whitespace
+                        triggers.extend([p.strip() for p in patterns if p.strip()])
+                    else:
                         simple_trigger = line[1:].strip()
-                        if simple_trigger and simple_trigger != '*': # Exclude the generic fallback trigger
+                        if simple_trigger and simple_trigger != '*':
                             triggers.append(simple_trigger)
     except FileNotFoundError:
         print(f"Cuidado: Archivo RiveScript no encontrado: {rive_file_path}")
-    return list(set(triggers)) # Return unique triggers
+    return list(set(triggers))
 
+# ---------------------------
+# Clase del chatbot
+# ---------------------------
 class SimpleChatbot:
     def __init__(self, model_path=None, enable_voice=True, voice_config=None):
-        # ========================
-        # 1️⃣ Motor de reglas (RiveScript)
-        # ========================
+        # Motor de reglas
         self.rs = RiveScript()
-        self.rs.load_directory("./reglas")  # carpeta con .rive
+        self.rs.load_directory("./reglas")
         self.rs.sort_replies()
 
-        # ========================
-        # 2️⃣ LLM (phi en GGUF con llama.cpp)
-        # ========================
+        # LLM phi
         self.llm = None
         if model_path and os.path.exists(model_path):
             print(f"INFO: Cargando modelo LLM desde {model_path}...")
@@ -63,16 +67,13 @@ class SimpleChatbot:
         else:
             print("INFO: No se encontró modelo LLM, operando solo con reglas.")
 
-        # ========================
-        # 3️⃣ Embeddings para RAG
-        # ========================
-        print("INFO: Cargando modelo de embeddings para RAG...")
+        # Embeddings
+        print("INFO: Cargando embeddings...")
         self.embedding_model = SentenceTransformer(
             "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
         )
-        print("INFO: Modelo de embeddings cargado exitosamente.")
 
-        # Base de conocimiento sobre EMA/EPM
+        # Base de conocimiento
         self.knowledge_base_texts = [
             "EPM significa Empresas Públicas de Medellín y presta servicios de energía, agua y gas.",
             "EMA es una asistente virtual multicanal de EPM creada en 2019.",
@@ -85,19 +86,15 @@ class SimpleChatbot:
             "EPM trabaja en digitalización de transacciones para reducir esfuerzo y mejorar la experiencia de clientes.",
             "EMA es también un robot humanoide que atiende en salas de espera y reconoce a los clientes con su cámara.",
         ]
-
-        print("INFO: Generando embeddings para la base de conocimiento...")
+        print("INFO: Generando embeddings de conocimiento...")
         self.knowledge_embeddings = self.embedding_model.encode(
             self.knowledge_base_texts, convert_to_tensor=False
         )
         self.nn_model = NearestNeighbors(n_neighbors=4, metric="cosine")
         self.nn_model.fit(self.knowledge_embeddings)
-        print("INFO: Base de conocimiento RAG lista.")
 
-        # ========================
-        # 4️⃣ Embeddings para RiveScript Triggers
-        # ========================
-        print("INFO: Extrayendo y embebiendo triggers de RiveScript...")
+        # Triggers de RiveScript
+        print("INFO: Extrayendo triggers de RiveScript...")
         self.rivescript_triggers = _extract_rivescript_triggers("reglas/ema.rive")
         if self.rivescript_triggers:
             self.rivescript_trigger_embeddings = self.embedding_model.encode(
@@ -105,181 +102,162 @@ class SimpleChatbot:
             )
             self.rs_nn_model = NearestNeighbors(n_neighbors=1, metric="cosine")
             self.rs_nn_model.fit(self.rivescript_trigger_embeddings)
-            print(f"INFO: {len(self.rivescript_triggers)} triggers de RiveScript embebidos.")
-        else:
-            print("WARNING: No se encontraron triggers de RiveScript para embeber.")
 
-        # ========================
-        # 5️⃣ Sistema de voz (TTS)
-        # ========================
+        # TTS
         self.enable_voice = enable_voice
         self.voice_generator = None
-        
         if self.enable_voice:
             try:
-                # Configuración por defecto para voz
-                voice_config = voice_config or {
-                    "audios_folder": "audios_referencia",
-                    "max_seconds": 15
-                }
-                
-                print("INFO: Inicializando sistema de voz...")
-                self.voice_generator = VoiceGenerator(**voice_config)
+                voice_config = voice_config or {"audios_folder": "audios_referencia", "max_seconds": 15}
+                safe_used = False
+                if XttsConfig is not None and hasattr(torch, "serialization") and hasattr(torch.serialization, "safe_globals"):
+                    try:
+                        with torch.serialization.safe_globals([XttsConfig]):
+                            self.voice_generator = VoiceGenerator(**voice_config)
+                        safe_used = True
+                    except Exception as inner_e:
+                        print("WARNING: safe_globals falló al inicializar TTS:", inner_e)
+                if not safe_used:
+                    self.voice_generator = VoiceGenerator(**voice_config)
                 print("INFO: Sistema de voz inicializado exitosamente.")
             except Exception as e:
+                import traceback
                 print(f"WARNING: No se pudo inicializar el sistema de voz: {e}")
-                print("INFO: Continuando sin funcionalidad de voz.")
+                traceback.print_exc()
                 self.enable_voice = False
                 self.voice_generator = None
         else:
             print("INFO: Sistema de voz deshabilitado.")
 
-    # ========================
-    # Motor de conversación
-    # ========================
+        # Lock para pausar micrófono mientras habla
+        self._speaking_lock = threading.Lock()
+        self._pause_microphone_event = None  # Esto se asignará desde whisper.py
+
+    # ---------------------------
+    # Función principal de respuesta
+    # ---------------------------
     def get_response(self, user_input, speak_response=True):
-        """
-        Genera una respuesta y opcionalmente la reproduce por voz.
-        
-        Args:
-            user_input (str): Input del usuario
-            speak_response (bool): Si reproducir la respuesta por voz
-            
-        Returns:
-            str: Respuesta generada
-        """
-        # Preprocesar input del usuario para embeddings
         user_input_processed = user_input.lower()
+        matched_rivescript_input = user_input
 
-        # ========================
-        # 1. Intentar con reglas (prioridad alta) - con Smart Dispatcher
-        # ========================
-        matched_rivescript_input = user_input  # Default to original input
+        # Smart dispatcher RiveScript
         if hasattr(self, 'rs_nn_model') and self.rivescript_triggers:
-            query_embedding = self.embedding_model.encode(
-                [user_input_processed], convert_to_tensor=False
-            )
+            query_embedding = self.embedding_model.encode([user_input_processed], convert_to_tensor=False)
             distances, indices = self.rs_nn_model.kneighbors(query_embedding)
-
-            # Cosine similarity is 1 - distance when using cosine metric
             similarity = 1 - distances[0][0]
             most_similar_trigger = self.rivescript_triggers[indices[0][0]]
-
-            print(f"DEBUG: User input: '{user_input}'")
-            print(f"DEBUG: Most similar trigger: '{most_similar_trigger}' (Similarity: {similarity:.4f})")
-
             if similarity >= SIMILARITY_THRESHOLD:
                 matched_rivescript_input = most_similar_trigger
-                print(f"INFO: Smart Dispatcher: Usando trigger semántico: '{matched_rivescript_input}'")
-            else:
-                print(f"INFO: Smart Dispatcher: Sin match semántico alto, usando input original para RiveScript.")
 
         rs_reply = self.rs.reply("localuser", matched_rivescript_input)
-        if rs_reply and not rs_reply.startswith("ERR:"):
-            # Si Rive devuelve fallback, se ignora y se pasa al LLM
-            if rs_reply.strip().lower() != "[fallback]":
-                response = rs_reply
-                # Reproducir por voz si está habilitado
-                if speak_response and self.enable_voice and self.voice_generator:
-                    self._speak_response(response)
-                return response
+        if rs_reply and not rs_reply.startswith("ERR:") and rs_reply.strip().lower() != "[fallback]":
+            if speak_response and self.enable_voice and self.voice_generator:
+                self._speak_response(rs_reply)
+            return rs_reply
 
-        # 2. Intentar con RAG + LLM (phi)
+        # RAG + LLM
         if self.llm:
             try:
-                query_embedding = self.embedding_model.encode(
-                    [user_input], convert_to_tensor=False
-                )
+                query_embedding = self.embedding_model.encode([user_input], convert_to_tensor=False)
                 distances, indices = self.nn_model.kneighbors(query_embedding)
                 context = " ".join([self.knowledge_base_texts[i] for i in indices[0]])
-
                 prompt = f"""Eres EMA, un asistente de EPM.
 Responde siempre en español, de manera clara, útil y amable.
 Usa el contexto solo como referencia, no lo repitas literalmente.
 CONTEXTO: {context}
 PREGUNTA: {user_input}
 RESPUESTA:"""
-
-                output = self.llm(
-                    prompt,
-                    max_tokens=200,
-                    stop=["\n", "\n\n"],
-                    echo=False,
-                )
+                output = self.llm(prompt, max_tokens=200, stop=["\n", "\n\n"], echo=False)
                 llm_response = output["choices"][0]["text"].strip()
                 if llm_response:
-                    # Reproducir por voz si está habilitado
                     if speak_response and self.enable_voice and self.voice_generator:
                         self._speak_response(llm_response)
                     return llm_response
             except Exception as e:
-                print(f"ERROR: Error en LLM con RAG: {e}")
+                print(f"ERROR: LLM con RAG: {e}")
 
-        # 3. Respuesta por defecto
+        # Respuesta por defecto
         response = random.choice([
             "Lo siento, no entendí tu pregunta.",
             "¿Podrías repetirlo de otra manera?",
             "No estoy seguro, pero puedo seguir aprendiendo.",
         ])
-        
-        # Reproducir por voz si está habilitado
         if speak_response and self.enable_voice and self.voice_generator:
             self._speak_response(response)
-        
         return response
-    
+
+    # ---------------------------
+    # TTS con bloqueo y pausa de micrófono
+    # ---------------------------
     def _speak_response(self, response):
-        """
-        Reproduce una respuesta por voz.
-        
-        Args:
-            response (str): Texto a reproducir
-        """
-        try:
-            if self.voice_generator and response.strip():
+        if self.voice_generator and response.strip():
+            # Bloqueamos speaking y pausamos micrófono
+            self._speaking_lock.acquire()
+            if self._pause_microphone_event:
+                self._pause_microphone_event.set()
+            try:
                 self.voice_generator.speak(response, play_audio=True)
-        except Exception as e:
-            print(f"WARNING: Error reproduciendo voz: {e}")
-    
-    def toggle_voice(self):
-        """Alterna la funcionalidad de voz."""
-        self.enable_voice = not self.enable_voice
-        status = "habilitada" if self.enable_voice else "deshabilitada"
-        print(f"INFO: Funcionalidad de voz {status}.")
-        return self.enable_voice
+            finally:
+                if self._pause_microphone_event:
+                    self._pause_microphone_event.clear()
+                self._speaking_lock.release()
 
+# ---------------------------
+# Main
+# ---------------------------
 def main():
-    llm_model_path = "phi-1_5-Q6_K.gguf"  # tu modelo local
+    llm_model_path = "phi-1_5-Q6_K.gguf"
     chatbot = SimpleChatbot(model_path=llm_model_path, enable_voice=True)
-    
-    print("🤖 Chatbot EMA (Reglas + Phi + RAG + Voz)")
-    print("Comandos especiales:")
-    print("  - 'salir': Terminar el programa")
-    print("  - 'voz on/off': Activar/desactivar voz")
-    print("  - 'sin voz': Respuesta sin voz (una sola vez)")
-    print("Escribe tu mensaje:")
 
-    while True:
-        user_input = input("\nTú: ")
+    # Callback para micrófono
+    def voice_callback(texto, emocion, probas):
+        if texto:
+            # Pausamos procesamiento si TTS está hablando
+            if chatbot._pause_microphone_event and chatbot._pause_microphone_event.is_set():
+                return
         
-        if user_input.lower() == "salir":
-            break
-        elif user_input.lower() == "voz on":
-            chatbot.enable_voice = True
-            print("INFO: Voz activada.")
-            continue
-        elif user_input.lower() == "voz off":
-            chatbot.enable_voice = False
-            print("INFO: Voz desactivada.")
-            continue
-        elif user_input.lower() == "sin voz":
-            respuesta = chatbot.get_response(user_input, speak_response=False)
+            respuesta = chatbot.get_response(texto, speak_response=True)
+            # Mostramos también la emoción detectada
+            if emocion:
+                print(f"🗣️ Usuario ({emocion}): {texto}")
+            else:
+                print(f"🗣️ Usuario: {texto}")
+            print("🤖 Bot:", respuesta)
+
+    # Iniciar micrófono
+    if WHISPER_AVAILABLE:
+        stop_event, pause_event = start_microphone(user_callback=voice_callback)
+        chatbot._pause_microphone_event = pause_event
+    else:
+        stop_event = None
+
+    print("🤖 Chatbot EMA (voz + texto) listo. Escribe tu mensaje o habla por micrófono.")
+    try:
+        while True:
+            user_input = input("\nTú: ")
+            if user_input.lower() == "salir":
+                break
+            elif user_input.lower() == "voz on":
+                chatbot.enable_voice = True
+                print("INFO: Voz activada.")
+                continue
+            elif user_input.lower() == "voz off":
+                chatbot.enable_voice = False
+                print("INFO: Voz desactivada.")
+                continue
+            elif user_input.lower() == "sin voz":
+                respuesta = chatbot.get_response(user_input, speak_response=False)
+                print("Bot:", respuesta)
+                continue
+
+            respuesta = chatbot.get_response(user_input, speak_response=True)
             print("Bot:", respuesta)
-            continue
-        
-        # Respuesta normal con voz
-        respuesta = chatbot.get_response(user_input, speak_response=True)
-        print("Bot:", respuesta)
+
+    except KeyboardInterrupt:
+        print("\n🛑 Chatbot detenido por usuario.")
+    finally:
+        if stop_event:
+            stop_event.set()
 
 if __name__ == "__main__":
     main()
