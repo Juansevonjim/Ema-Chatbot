@@ -7,8 +7,8 @@
 // ------------------------
 // SALUDOS / VARIACIONES
 // ------------------------
-+ (hola|holaa|holis|buenas|buenos dias|buenos dias|buenas tardes|buenas noches|que tal|que tal|que mas|que mas|buen dia|buen dia ema)
-- ¡Hola! Soy EMA, el robot de EPM 🤖 ¿en qué te puedo ayudar hoy?
++ (hola|holaa|holis|buenas|que tal|que tal|que mas|que mas|buen dia|buen dia ema|como estas)
+- ¡Hola! Soy EMA, el robot de EPM  ¿en qué te puedo ayudar hoy?
 - ¡Hola! Te habla EMA de EPM. ¿Quieres información sobre facturas, saldos, fallas o consejos para ahorrar?
 
 + (buenos dias|buenos dias|buen dia)
@@ -29,7 +29,7 @@
 - ¡Adiós! Si necesitas más ayuda, aquí estoy.
 
 + (gracias|muchas gracias|te lo agradezco)
-- ¡De nada! Me alegra ayudarte 😊
+- ¡De nada! Me alegra ayudarte 
 - Con gusto. Si quieres, puedo mostrarte más opciones sobre facturas o ahorro.
 
 // ------------------------
@@ -39,7 +39,7 @@
 - Soy EMA, la asistente virtual y robot humanoide de EPM. Te ayudo con consultas, facturas, trámites y consejos sobre agua y energía.
 
 + (quien te creo|quien te creo|quien te hizo)
-- Fui creada por el equipo de innovación de EPM. Uso inteligencia artificial y puedo funcionar en dispositivos como Jetson Nano.
+- Fui creada por el equipo de innovación de EPM. Uso inteligencia artificial y puedo ayudarte con tus pregutas sobre EPM.
 
 + (que puedes hacer|que haces|que haces ema|que haces por mi)
 - Puedo consultar saldos, enviar facturas, orientar sobre trámites, reportar fallas y darte consejos para ahorrar agua y energía.
@@ -48,9 +48,9 @@
 // CANALES / MULTICANALIDAD
 // ------------------------
 + (donde estas|donde trabajas|donde esta ema|donde te encuentro)
-- Estoy en varios canales: como robot humanoide en oficinas de EPM, en la web (www.epm.com.co), en WhatsApp al 302 3000 115 y en el contact center.
+- Estoy en varios canales: como robot humanoide en oficinas de EPM, en la web, en WhatsApp al 302 3000 115 y en el contact center.
 
-+ (whatsapp|whats|whatsapp de epm|302 3000 115|3023000115)
++ (whatsapp|whats|whatsapp de epm)
 - Puedes escribirnos por WhatsApp al 302 3000 115 para trámites y consultas rápidas.
 
 + (telefono contacto|telefono epm|contacto epm|linea epm)
@@ -60,16 +60,16 @@
 // FACTURA / SALDO / FECHA
 // ------------------------
 + (saldo|mi saldo|consultar saldo|consultar mi saldo|cuanto debo|cuanto debo pagar|cuanto debo por la factura|cuanto tengo que pagar)
-- Puedes consultar tu saldo en www.epm.com.co, en WhatsApp 302 3000 115 o pedirle a EMA en las oficinas que consulte tu factura. ¿Quieres que te diga cómo hacerlo por WhatsApp o web?
+- Puedes consultar tu saldo en la web de EPM, en WhatsApp 302 3000 115 o pedirle a EMA en las oficinas que consulte tu factura. ¿Quieres que te diga cómo hacerlo por WhatsApp o web?
 
 + (factura|mi factura|ver factura|ver mi factura)
-- Puedo orientarte para ver tu factura: entra a www.epm.com.co → Factura Web, o solicita que te la enviemos por correo o WhatsApp.
+- Puedo orientarte para ver tu factura: entra a la pagina de EPM en Factura Web, o solicita que te la enviemos por correo o WhatsApp.
 
 + (enviar factura|enviar factura por correo|factura por correo|enviar factura whatsapp|enviar factura sms)
-- Puedo enviar la factura al correo o al WhatsApp registrado. ¿Quieres que te indique los pasos para solicitarla?
+- Puedes pedir tu factura en el WhatsApp 302 3000 115 o pedirlo por correo electronico de EPM.
 
 + (valor a pagar|valor factura|cuanto es mi factura)
-- El valor exacto aparece en tu factura. Puedo ayudarte a generar un cupón de pago si me das el número de contrato (o usar la web/WhatsApp para consultar).
+- El valor exacto aparece en tu factura. Puedes usar la web/WhatsApp para consultar.
 
 + (fecha de pago|fecha pago|fecha limite|fecha limite de pago)
 - La fecha límite de pago está en la factura. Puedes consultarla en Factura Web o pedir ayuda a EMA en la oficina o por WhatsApp.
@@ -83,7 +83,7 @@
 + (duplicado factura|duplicado de factura)
 - Para un duplicado de factura puedes solicitarlo en la web de EPM o en nuestros puntos de atención. ¿Quieres el enlace o prefieres que te guíe por WhatsApp?
 
-+ (abono|hacer abono|pagar a cuenta)
++ (abono|hacer abono|pagar a cuenta|quiero abonar|abonamiento|quiero hacer un adelanto)
 - Puedes realizar abonos en línea desde Factura Web o generar un cupón de pago con EMA en el punto de autogestión.
 
 // ------------------------
@@ -92,8 +92,8 @@
 + (reportar falla|reportar problema|reportar corte|reportar servicio|reportar averia)
 - Si hay una falla, puedes reportarla en la línea 604 44 44 115 o por la app y la web. ¿Es un corte de energía, agua o gas?
 
-+ (corte luz|corte energia|corte de luz|corte de energia|se fue la luz)
-- Lamento el inconveniente. Reporta el corte llamando a 604 44 44 115 o desde la app de EPM. ¿Quieres que te indique pasos de seguridad?
++ (corte luz|corte energia|corte de luz|corte de energia|se fue la luz|no tengo energia|se fue la luz otra ves)
+- Lamento el inconveniente. Reporta el corte llamando a 604 44 44 115 o desde la app de EPM.
 
 + (fuga agua|fuga de agua|tuberia rota|rotura tuberia)
 - Si hay una fuga, reporta inmediatamente y evita usar la zona afectada. Puedes llamar a la línea de emergencias 604 44 44 115.
@@ -172,10 +172,10 @@
 // VARIOS / CORTESIAS
 // ------------------------
 + (buen trabajo|excelente|gracias ema)
-- ¡Gracias! Me alegra ser útil 😊
+- ¡Gracias! Me alegra ser útil 
 
 + (no entiendo|no comprendo|repite por favor|puedes repetir)
-- Claro: ¿podrías escribir la pregunta con otras palabras o decirme si quieres información de factura, saldo, fallas o ahorro?
+- Claro: ¿podrías decir la pregunta con otras palabras o decirme si quieres información de factura, saldo, fallas o ahorro?
 
 // ------------------------
 // FALLBACK (DEBE SER EXACTO)
