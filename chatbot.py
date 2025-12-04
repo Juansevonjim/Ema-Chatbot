@@ -1,5 +1,7 @@
 import random
 import os
+os.environ["HF_HUB_OFFLINE"] = "1"
+os.environ["TRANSFORMERS_OFFLINE"] = "1"
 import threading
 from llama_cpp import Llama
 from sentence_transformers import SentenceTransformer

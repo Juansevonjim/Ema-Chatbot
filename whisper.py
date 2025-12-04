@@ -16,8 +16,8 @@ import gc  # FIX BUG-003: Para limpieza de memoria GPU
 # ANALIZADOR DE EMOCIONES
 # ========================
 print("📦 Cargando analizador de emociones (transformers)... Esto puede tardar un poco...")
-tokenizer = AutoTokenizer.from_pretrained("pysentimiento/robertuito-emotion-analysis")
-emotion_model = AutoModelForSequenceClassification.from_pretrained("pysentimiento/robertuito-emotion-analysis")
+tokenizer = AutoTokenizer.from_pretrained("pysentimiento/robertuito-emotion-analysis", local_files_only=True)
+emotion_model = AutoModelForSequenceClassification.from_pretrained("pysentimiento/robertuito-emotion-analysis", local_files_only=True)
 emotion_model.eval()
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 emotion_model.to(device)
@@ -175,7 +175,7 @@ try:
     vad_model, vad_utils = torch.hub.load(
         repo_or_dir='snakers4/silero-vad',
         model='silero_vad',
-        force_reload=True,  # NUEVO: Forzar v5
+        force_reload=False,  
         onnx=False
     )
     (get_speech_timestamps, _, _, _, _) = vad_utils
